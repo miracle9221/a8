@@ -1,0 +1,1272 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новогодняя своя игра — олимпиадная логика, 8 класс</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#070d1f; --panel:#0b1226; --panel2:#0f1a36; --line:rgba(255,255,255,.12);
+    --txt:#f8fafc; --mut:#94a3b8; --amber:#fbbf24; --cyan:#38bdf8; --rose:#fb7185;
+    --ok:#34d399; --bad:#f87171;
+  }
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--txt);
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(56,189,248,.20), transparent 60%),
+      radial-gradient(900px 600px at 95% 0%, rgba(167,139,250,.18), transparent 55%),
+      radial-gradient(700px 500px at 50% 110%, rgba(251,191,36,.10), transparent 60%),
+      var(--bg);
+    min-height:100vh;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:18px 16px 44px}
+  .hidden{display:none!important}
+  button{font-family:inherit;cursor:pointer}
+  .chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+    border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+  h1.logo{font-size:clamp(38px,7vw,76px);line-height:.95;margin:14px 0 8px;font-weight:900;letter-spacing:-.02em}
+  h1.logo span{background:linear-gradient(90deg,#fbbf24,#fb7185,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:#cbd5e1;font-size:clamp(15px,2.2vw,19px);max-width:760px;margin:0 auto;line-height:1.45}
+  .center{text-align:center}
+  .cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:22px 0}
+  .mini{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:18px;padding:16px;text-align:center}
+  .mini .big{font-weight:900;font-size:18px;margin-top:6px}
+  .mini .sm{color:var(--mut);font-size:13px;margin-top:2px;line-height:1.4}
+  .panel{background:rgba(11,18,38,.88);border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .panel h2{margin:0;font-size:22px}
+  .rowb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .btn{border:1px solid var(--line);background:rgba(255,255,255,.06);color:#e2e8f0;border-radius:14px;padding:10px 16px;font-weight:700;font-size:14px;transition:.15s}
+  .btn:hover{background:rgba(255,255,255,.12)}
+  .btn.primary{background:linear-gradient(90deg,#f59e0b,#f43f5e,#7c3aed);color:#fff;border:none;font-size:18px;font-weight:900;padding:16px 26px;width:100%;border-radius:18px;box-shadow:0 14px 34px rgba(244,63,94,.35)}
+  .btn.primary:hover{filter:brightness(1.1)}
+  .btn.amber{background:var(--amber);color:#451a03;border:none}
+  .btn.amber:hover{background:#fcd34d}
+  .teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+  .teamIn{border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.04);padding:14px}
+  .teamIn .lab{font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);display:flex;gap:8px;align-items:center}
+  .dotc{width:12px;height:12px;border-radius:50%;display:inline-block}
+  .teamIn input{width:100%;margin-top:9px;background:rgba(0,0,0,.35);border:1px solid var(--line);color:#fff;border-radius:12px;padding:12px;font-size:17px;font-weight:800;outline:none}
+  .teamIn input:focus{border-color:rgba(255,255,255,.45)}
+  .pace{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+  .paceCard{border:2px solid var(--line);background:rgba(255,255,255,.03);border-radius:18px;padding:16px;text-align:left;color:#e2e8f0}
+  .paceCard.sel{border-color:var(--amber);background:rgba(251,191,36,.10)}
+  .paceCard b{font-size:16px}
+  .paceCard p{margin:6px 0 0;color:var(--mut);font-size:13px;line-height:1.45}
+  .timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+  .timeline .mini{text-align:left;font-size:14px;color:#cbd5e1;line-height:1.5}
+  .timeline .mini b{color:#fff}
+  .catPills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .pill{color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:7px 13px}
+  .note{color:#64748b;font-size:12px;text-align:center;margin-top:12px;line-height:1.5}
+
+  /* ===== game ===== */
+  .topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .topbar h1{margin:4px 0 0;font-size:28px}
+  .clockChip{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:16px;padding:8px 14px}
+  .clockChip .t{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+  .clockChip.warn{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.12)}
+  .clockChip.warn .t{color:#fca5a5}
+  .scorebar{position:sticky;top:8px;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  @media(max-width:760px){.scorebar{grid-template-columns:1fr}}
+  .score{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line);background:rgba(11,18,38,.94);padding:14px 16px;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+  .score:before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--tc,#f43f5e)}
+  .score.turn{outline:2px solid rgba(255,255,255,.55)}
+  .score .nm{font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .score .st{color:var(--mut);font-size:12px;margin-top:2px}
+  .score .sc{font-size:36px;font-weight:900;font-variant-numeric:tabular-nums;text-align:right}
+  .score .in{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .editRow{display:flex;gap:6px;margin-top:10px}
+  .editRow button{flex:1;border-radius:9px;border:1px solid var(--line);padding:6px 2px;font-weight:900;font-size:12px;background:rgba(255,255,255,.05);color:#e2e8f0}
+  .editRow button.plus{color:#6ee7b7;border-color:rgba(52,211,153,.4)}
+  .editRow button.minus{color:#fca5a5;border-color:rgba(248,113,113,.4)}
+  .status{margin-top:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:16px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .status .ev{font-weight:700}
+  .prog{flex:1;min-width:200px;display:flex;align-items:center;gap:10px}
+  .prog .bar{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden}
+  .prog .fill{height:100%;background:linear-gradient(90deg,#22d3ee,#a78bfa,#fbbf24);transition:width .5s}
+  .boardWrap{overflow-x:auto;margin-top:14px;padding-bottom:8px}
+  .board{min-width:820px}
+  .brow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:10px}
+  .catHead{border-radius:18px;padding:14px 8px;text-align:center;color:#fff;box-shadow:0 12px 26px rgba(0,0,0,.35)}
+  .catHead .t{font-weight:900;font-size:17px;line-height:1.15;margin-top:4px}
+  .catHead .s{font-size:11px;opacity:.82;line-height:1.3;margin-top:3px}
+  .cell{height:92px;border-radius:18px;border:1px solid var(--line);font-size:30px;font-weight:900;
+    background:linear-gradient(150deg,rgba(79,70,229,.85),rgba(30,58,138,.9));color:#fde68a;transition:.13s;
+    box-shadow:0 10px 22px rgba(2,6,23,.5)}
+  .cell:hover:not(:disabled){transform:scale(1.03);border-color:rgba(251,191,36,.7);color:#fff}
+  .cell:active:not(:disabled){transform:scale(.97)}
+  .cell.olymp{background:linear-gradient(150deg,#fcd34d,#f59e0b 55%,#ea580c);color:#451a03;border-color:rgba(252,211,77,.7)}
+  .cell .ot{display:block;font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;margin-top:3px}
+  .cell:disabled{cursor:default;background:rgba(255,255,255,.03);color:#475569;border-color:rgba(255,255,255,.05);box-shadow:none;font-size:15px}
+  .foot3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:16px}
+  .foot3 .mini{text-align:left;font-size:13px;color:#cbd5e1;line-height:1.55}
+  .foot3 b{color:#fff}
+
+  /* ===== modal ===== */
+  .overlay{position:fixed;inset:0;z-index:50;background:rgba(2,6,23,.82);backdrop-filter:blur(8px);
+    display:flex;align-items:center;justify-content:center;padding:14px}
+  .modal{width:min(860px,100%);max-height:94vh;overflow-y:auto;background:#0b1226;border:1px solid rgba(255,255,255,.16);
+    border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.65);animation:pop .18s ease-out}
+  @keyframes pop{from{transform:scale(.96) translateY(8px);opacity:.4}to{transform:none;opacity:1}}
+  .mhead{padding:18px 24px;color:#fff;position:relative}
+  .mhead .pts{font-size:44px;font-weight:900;line-height:1;margin-top:8px}
+  .mhead .pts small{font-size:16px;font-weight:700;opacity:.85}
+  .mtag{display:inline-block;background:rgba(0,0,0,.28);border-radius:999px;padding:4px 11px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+  .mtag.gold{background:#fde68a;color:#78350f;margin-left:6px}
+  .mclose{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:none;background:rgba(0,0,0,.3);color:#fff;font-size:18px;font-weight:900}
+  .mclose:hover{background:rgba(0,0,0,.5)}
+  .timerBox{position:absolute;top:14px;right:62px;text-align:center}
+  .timerBox svg{transform:rotate(-90deg)}
+  .timerTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+  .timerWrap{position:relative;width:62px;height:62px}
+  .mbody{padding:20px 24px 24px}
+  .qtext{font-size:clamp(19px,2.6vw,25px);font-weight:700;line-height:1.5;white-space:pre-line}
+  .qtext b{color:#fde68a}
+  .figBox{margin-top:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:20px;padding:8px 10px 2px}
+  .figBox .cap{text-align:center;color:#64748b;font-size:11px;padding:2px 0 8px}
+  .diagram{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+  .diagram text{font-size:14px;font-weight:700;fill:#f8fafc;paint-order:stroke;stroke:rgba(2,6,23,.9);stroke-width:3.5px;stroke-linejoin:round;font-family:inherit}
+  .diagram text.small{font-size:12px}
+  .diagram text.accT{fill:#fbbf24}
+  .diagram text.cyT{fill:#7dd3fc}
+  .ln{stroke:#e5e7eb;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .acc{stroke:#fbbf24;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .acc2{stroke:#38bdf8;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .acc3{stroke:#fb7185;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .thin{stroke:rgba(226,232,240,.6);stroke-width:2;stroke-linecap:round}
+  .dash{stroke-dasharray:7 5}
+  .tick{stroke:#fde68a;stroke-width:2.4;stroke-linecap:round}
+  .pt{fill:#fbbf24;stroke:#111827;stroke-width:1.4}
+  .ptW{fill:#fff;stroke:#111827;stroke-width:1.2}
+  .circ{fill:rgba(56,189,248,.07);stroke:#e5e7eb;stroke-width:2.6}
+  .hintBox{margin-top:16px;border:1px dashed rgba(251,191,36,.55);background:rgba(251,191,36,.08);border-radius:16px;padding:13px 16px;line-height:1.55;font-size:15px}
+  .hintBox b{color:#fde68a}
+  .ansBox{margin-top:16px;border:1px solid rgba(52,211,153,.45);background:rgba(52,211,153,.10);border-radius:18px;padding:16px 18px}
+  .ansBox .at{color:#6ee7b7;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+  .ansBox .av{font-size:21px;font-weight:900;margin-top:6px;line-height:1.4}
+  .ansBox ol{margin:12px 0 0;padding-left:22px;color:#cbd5e1;line-height:1.6;font-size:15px}
+  .ansBox ol b{color:#fff}
+  .mbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .mbtns .btn{flex:1;min-width:150px;padding:14px}
+  .mbtns .btn.main{background:#fff;color:#020617;border:none;font-weight:900}
+  .mbtns .btn.main:hover{background:#fde68a}
+  .awardGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+  .award{border-radius:16px;padding:10px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+  .award button{width:100%}
+  .award .plus{border:none;border-radius:12px;color:#fff;font-weight:900;padding:12px 6px;font-size:17px}
+  .award .minus{margin-top:8px;width:100%;border-radius:10px;border:1px solid rgba(248,113,113,.45);background:transparent;color:#fca5a5;font-weight:800;padding:7px;font-size:13px}
+  .secttl{font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-top:20px}
+
+  /* ===== final ===== */
+  .podium{display:flex;align-items:flex-end;gap:14px;justify-content:center;max-width:640px;margin:34px auto 0;width:100%}
+  .pod{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .pod .medal{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+  .pod .nm{font-weight:900;margin-top:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pod .sc{color:var(--amber);font-weight:800}
+  .pod .ct{color:var(--mut);font-size:12px}
+  .pod .block{width:100%;border-radius:16px 16px 0 0;border:1px solid var(--line);border-bottom:none;margin-top:12px;display:flex;justify-content:center;padding-top:12px;font-size:28px;font-weight:900;color:rgba(255,255,255,.92)}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
+  .kbd{font-size:11px;color:#64748b}
+  @media(max-width:640px){
+    .board{min-width:0}
+    .brow{gap:6px;margin-top:6px}
+    .cell{height:62px;font-size:19px;border-radius:13px}
+    .cell .ot{font-size:8px}
+    .catHead{border-radius:13px;padding:9px 2px}
+    .catHead .t{font-size:11px}
+    .catHead .s{display:none}
+    .timerBox{top:auto;bottom:10px;right:14px}
+    .mhead{padding-bottom:82px}
+    .mhead .pts{font-size:36px}
+  }
+
+  #snow{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .wrap{position:relative;z-index:1}
+  body{background-image:radial-gradient(900px 500px at 15% -10%,rgba(34,197,94,.16),transparent 60%),radial-gradient(900px 600px at 95% 0%,rgba(239,68,68,.13),transparent 55%),radial-gradient(700px 500px at 50% 110%,rgba(251,191,36,.12),transparent 60%)}
+  .garland{height:20px;max-width:780px;margin:0 auto 12px;opacity:.95;filter:drop-shadow(0 0 5px rgba(255,255,255,.35));
+    background-image:radial-gradient(circle at 8px 10px,#f87171 3.2px,transparent 4.2px),radial-gradient(circle at 24px 14px,#fbbf24 3.2px,transparent 4.2px),radial-gradient(circle at 40px 9px,#34d399 3.2px,transparent 4.2px),radial-gradient(circle at 56px 14px,#38bdf8 3.2px,transparent 4.2px);
+    background-size:64px 20px;background-repeat:repeat-x}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<!-- ================= SETUP ================= -->
+<div class="wrap" id="setupScr">
+  <div class="garland" aria-hidden="true"></div>
+  <header class="center">
+    <div class="chip">❄ Олимпиадная логика · 8 класс ❄</div>
+    <h1 class="logo">🎄 СВОЯ <span>ИГРА</span> ❄</h1>
+    <p class="sub">Три команды и новогодняя олимпиада по логике: рыцари и лжецы, чётность и инварианты, принцип Дирихле, игры и стратегии, взвешивания. Никаких скучных вычислений — только рассуждения, как на настоящих олимпиадах для 8 класса. От 100 до 500 баллов и звёздочные задачи на 800.</p>
+  </header>
+
+  <div class="cards3">
+    <div class="mini"><div style="font-size:24px">🧩</div><div class="big">30 олимпиадных задач</div><div class="sm">5 колонок × 6 цен (100–500 и олимпиадный 800)</div></div>
+    <div class="mini"><div style="font-size:24px">⏱️</div><div class="big">Урок ровно 45 минут</div><div class="sm">Таймеры подобраны так: ~35 мин обсуждений + решения и финал</div></div>
+    <div class="mini"><div style="font-size:24px">🎄</div><div class="big">Снегопад и гирлянды 🎄</div><div class="sm">Снежинки падают на всём сайте, но баллы даёт только логика</div></div>
+  </div>
+
+  <section class="panel">
+    <div class="rowb">
+      <h2>👥 Команды</h2>
+      <button class="btn" id="shuffleBtn" type="button">🎲 Случайные названия</button>
+    </div>
+    <div class="teams">
+      <label class="teamIn"><span class="lab"><span class="dotc" style="background:#f43f5e"></span>Команда 1</span><input id="name0" maxlength="24" value="Снежинки"></label>
+      <label class="teamIn"><span class="lab"><span class="dotc" style="background:#06b6d4"></span>Команда 2</span><input id="name1" maxlength="24" value="Эльфы"></label>
+      <label class="teamIn"><span class="lab"><span class="dotc" style="background:#f59e0b"></span>Команда 3</span><input id="name2" maxlength="24" value="Снеговики"></label>
+    </div>
+
+    <div class="secttl">Режим времени урока</div>
+    <div class="pace">
+      <button class="paceCard sel" data-pace="45" type="button">
+        <b>🕔 45 минут — полный урок</b>
+        <p>Все 30 вопросов. Таймеры: 100→30 с, 200→45 с, 300→60 с, 400→75 с, 500→90 с, 800→120 с.
+        Сумма обсуждений ≈ 35 минут — остальное время уходит на ответы, решения и финал.</p>
+      </button>
+      <button class="paceCard" data-pace="30" type="button">
+        <b>⚡ 30 минут — блиц</b>
+        <p>Те же вопросы, но таймеры короче (20–90 с). Успеваем, только если решения показываем одной строкой.</p>
+      </button>
+    </div>
+
+    <div class="catPills" id="catPills"></div>
+
+    <button class="btn primary" id="startBtn" type="button" style="margin-top:22px">▶ Начать игру</button>
+    <p class="note">Как играть: команда выбирает клетку → все обсуждают под таймер → при необходимости ведущий открывает
+      подсказку → «Показать ответ» → баллы начисляются нажатием на нужную команду (за неверный ответ можно снять баллы).
+      Следующий вопрос выбирает команда, ответившая верно; если верно не ответил никто — ход переходит дальше.</p>
+  </section>
+
+  <div class="timeline">
+    <div class="mini"><b>0–2 мин.</b> Разделить команды, объяснить правила и таймеры.</div>
+    <div class="mini"><b>2–42 мин.</b> Сама игра. Не задерживайтесь на решениях: полное решение — только для дорогих вопросов, остальные — одной строкой.</div>
+    <div class="mini"><b>42–45 мин.</b> Финал и награждение. Если время вышло раньше — нажмите «Завершить игру» («🏁»), не обязательно доигрывать все клетки.</div>
+  </div>
+  <p class="note">Файл полностью автономный: работает без интернета, его можно открыть прямо в браузере или сохранить на флешку.</p>
+</div>
+
+<!-- ================= GAME ================= -->
+<div class="wrap hidden" id="gameScr">
+  <div class="garland" aria-hidden="true"></div>
+  <header class="topbar">
+    <div>
+      <div class="chip" style="font-size:10px">🎄 Новогодняя своя игра · олимпиадная логика · 8 класс</div>
+      <h1>Табло вопросов</h1>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <div class="clockChip" id="clockChip">
+        <span style="color:var(--amber)">⏱</span><span class="t" id="clockTxt">45:00</span>
+        <button class="btn" id="clockBtn" type="button" style="padding:5px 10px;font-size:12px">⏸ Пауза</button>
+      </div>
+      <button class="btn" id="editBtn" type="button">✏️ Изменить счёт</button>
+      <button class="btn amber" id="finishBtn" type="button">🏁 Завершить игру</button>
+      <button class="btn" id="resetBtn" type="button">↺ Сброс</button>
+    </div>
+  </header>
+
+  <section class="scorebar" id="scorebar"></section>
+
+  <div class="status">
+    <div class="ev" id="evTxt">Выберите вопрос на табло!</div>
+    <div class="prog">
+      <div class="bar" style="flex:1"><div class="fill" id="progFill" style="width:0%"></div></div>
+      <span id="progTxt" style="font-size:12px;font-weight:800;color:#cbd5e1;white-space:nowrap">0/30</span>
+    </div>
+  </div>
+
+  <main class="boardWrap"><div class="board" id="board"></div></main>
+
+  <footer class="foot3">
+    <div class="mini"><b>🎯 Темп урока.</b> Держитесь таймеров в карточке вопроса. Осталось мало времени — пропускайте клетки кнопкой «Никто не ответил» или завершайте игру досрочно.</div>
+    <div class="mini"><b>💡 Подсказка.</b> В карточке есть кнопка подсказки: первый шаг решения. Ей можно пользоваться только если команда совсем застряла.</div>
+    <div class="mini"><b>🏆 Дорогие вопросы.</b> 500 баллов — задачи в два-три шага с инвариантами и стратегиями, 800 — настоящие олимпиадные головоломки: на них дают по 2 минуты, решение лучше разобрать на доске.</div>
+  </footer>
+</div>
+
+<!-- ================= FINAL ================= -->
+<div class="wrap hidden" id="finalScr">
+  <div class="center">
+    <div class="chip">🏆 Игра завершена</div>
+    <h1 class="logo" id="finalTitle" style="font-size:clamp(30px,5.5vw,56px)">Побеждает команда!</h1>
+    <p class="sub" id="finalSub"></p>
+  </div>
+  <div class="podium" id="podium"></div>
+  <div style="text-align:center;margin-top:34px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <button class="btn amber" id="againBtn" type="button" style="padding:14px 24px;font-size:16px">↺ Играть ещё раз</button>
+    <button class="btn" id="newTeamsBtn" type="button" style="padding:14px 24px;font-size:16px">✏️ Новые команды</button>
+  </div>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div class="overlay hidden" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" id="modalBox"></div>
+</div>
+
+<script>
+"use strict";
+/* ================================================================
+   GEOMETRY HELPERS — все чертежи строятся по координатам,
+   поэтому точки, параллели и прямые углы получаются точными.
+================================================================ */
+const fmt = n => Math.round(n * 10) / 10;
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const mul = (a, k) => [a[0] * k, a[1] * k];
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const mid = (a, b) => lerp(a, b, .5);
+const len = a => Math.hypot(a[0], a[1]);
+const unit = a => { const L = len(a) || 1; return [a[0] / L, a[1] / L]; };
+function polar(c, r, degScreen){ const t = degScreen * Math.PI / 180; return [c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)]; }
+function intersectLines(p1, p2, p3, p4){
+  const d1 = sub(p2, p1), d2 = sub(p4, p3);
+  const den = d1[0] * d2[1] - d1[1] * d2[0];
+  if (Math.abs(den) < 1e-9) return p1.slice();
+  const t = ((p3[0] - p1[0]) * d2[1] - (p3[1] - p1[1]) * d2[0]) / den;
+  return add(p1, mul(d1, t));
+}
+function rayCircle(P, degScreen, c, r){
+  const d = [Math.cos(degScreen * Math.PI / 180), Math.sin(degScreen * Math.PI / 180)];
+  const oc = sub(P, c);
+  const b = 2 * (oc[0] * d[0] + oc[1] * d[1]);
+  const cc = oc[0] * oc[0] + oc[1] * oc[1] - r * r;
+  const disc = Math.max(0, b * b - 4 * cc);
+  const s = Math.sqrt(disc);
+  return [(-b - s) / 2, (-b + s) / 2].map(t => add(P, mul(d, t)));
+}
+
+/* ---------- SVG primitives ---------- */
+const S = (x, y) => fmt(x) + "," + fmt(y);
+function line(a, b, cls){ return `<line x1="${fmt(a[0])}" y1="${fmt(a[1])}" x2="${fmt(b[0])}" y2="${fmt(b[1])}" class="${cls || 'ln'}"/>`; }
+function poly(pts, fill){ return `<polygon points="${pts.map(p => S(p[0], p[1])).join(' ')}" class="ln" fill="${fill}"/>`; }
+function circleEl(c, r, cls, dash){ return `<circle cx="${fmt(c[0])}" cy="${fmt(c[1])}" r="${fmt(r)}" class="${cls}" fill="rgba(56,189,248,.07)"${dash ? ' stroke-dasharray="6 5"' : ''}/>`; }
+function dot(p, big){ return `<circle cx="${fmt(p[0])}" cy="${fmt(p[1])}" r="${big ? 5 : 3.6}" class="pt"/>`; }
+function label(p, t, dx, dy, cls){ return `<text x="${fmt(p[0] + (dx || 0))}" y="${fmt(p[1] + (dy || 0))}" text-anchor="middle" class="${cls || ''}">${t}</text>`; }
+function segLabel(a, b, t, dx, dy, cls){ const m = mid(a, b); return label(m, t, dx || 0, dy === undefined ? -9 : dy, cls); }
+function txt(x, y, t, cls){ return `<text x="${x}" y="${y}" text-anchor="middle" class="${cls || ''}">${t}</text>`; }
+function tick(a, b, count){
+  const m = mid(a, b), u = unit(sub(b, a)), p = [-u[1], u[0]];
+  const offs = count === 2 ? [-5, 5] : count === 3 ? [-8, 0, 8] : [0];
+  return offs.map(o => {
+    const c = add(m, mul(u, o));
+    return line(add(c, mul(p, -6)), add(c, mul(p, 6)), 'tick');
+  }).join('');
+}
+function parallelMark(a, b){
+  const m = mid(a, b), u = unit(sub(b, a)), p = [-u[1], u[0]];
+  const tip = add(m, mul(u, 4));
+  const e1 = add(add(tip, mul(u, -9)), mul(p, 5.5));
+  const e2 = add(add(tip, mul(u, -9)), mul(p, -5.5));
+  return `<polyline points="${S(e1[0], e1[1])} ${S(tip[0], tip[1])} ${S(e2[0], e2[1])}" fill="none" class="tick"/>`;
+}
+function rightAngle(v, a, b, s){
+  s = s || 15;
+  const u = unit(sub(a, v)), w = unit(sub(b, v));
+  const p1 = add(v, mul(u, s)), p2 = add(p1, mul(w, s)), p3 = add(v, mul(w, s));
+  return `<polyline points="${S(p1[0], p1[1])} ${S(p2[0], p2[1])} ${S(p3[0], p3[1])}" fill="none" class="acc2"/>`;
+}
+function arcBetween(v, a, b, r, cls){
+  let a1 = Math.atan2(a[1] - v[1], a[0] - v[0]) * 180 / Math.PI;
+  let a2 = Math.atan2(b[1] - v[1], b[0] - v[0]) * 180 / Math.PI;
+  let diff = ((a2 - a1 + 540) % 360) - 180;
+  const p1 = polar(v, r, a1), p2 = polar(v, r, a1 + diff);
+  const large = Math.abs(diff) > 180 ? 1 : 0, sweep = diff > 0 ? 1 : 0;
+  return `<path d="M ${S(p1[0], p1[1])} A ${r} ${r} 0 ${large} ${sweep} ${S(p2[0], p2[1])}" fill="none" class="${cls || 'acc'}"/>`;
+}
+function vertexLabels(P, names, offs){
+  const def = { A:[-11,-8], B:[-11,19], C:[12,19], D:[0,20], E:[16,-4], F:[-15,-8], O:[-13,15], H:[12,16], M:[0,18], N:[0,18], P:[-14,4] };
+  return names.map(n => {
+    const o = (offs && offs[n]) || def[n] || [0, -8];
+    return label(P[n], n, o[0], o[1]);
+  }).join('');
+}
+
+/* ================================================================
+   DIAGRAM BUILDERS
+================================================================ */
+/* ---------- Алгебраические чертежи: числовые прямые и параболы ---------- */
+function _numlineScale(f){
+  const xmin = f.min !== undefined ? f.min : -10;
+  const xmax = f.max !== undefined ? f.max : 10;
+  const x0 = 42, w = 316;
+  const X = v => x0 + (v - xmin) / (xmax - xmin) * w;
+  return { xmin, xmax, X };
+}
+function _arrowHead(x, y, dir){ /* маленькая стрелка вправо/влево */
+  return `<polygon points="${S(x,y)} ${S(x - dir*9, y-4.5)} ${S(x - dir*9, y+4.5)}" fill="#cbd5e1"/>`;
+}
+function figNumline(f){
+  const { xmin, xmax, X } = _numlineScale(f);
+  const rows = f.rows || [{ points:f.points || [], ranges:f.ranges || [] }];
+  const rowY = rows.length === 1 ? [118] : rows.length === 2 ? [78, 150] : rows.map((r,i) => 46 + i*52);
+  let s = '';
+  const step = f.step || (xmax - xmin <= 14 ? 1 : xmax - xmin <= 24 ? 2 : 5);
+  rows.forEach((row, ri) => {
+    const y = rowY[ri];
+    const main = rows.length === 1;
+    s += line([36,y],[368,y], main ? 'ln' : 'thin');
+    s += _arrowHead(368, y, 1);
+    /* деления */
+    const startTick = Math.ceil(xmin / step) * step;
+    for (let v = startTick; v <= xmax + 1e-9; v += step){
+      const xv = Math.round(X(v) * 10) / 10;
+      s += line([xv, y-5],[xv, y+5], 'thin');
+      if (main && f.ticks !== false) s += txt(xv, y + 22, String(Math.round(v*10)/10).replace('-','−'), 'small');
+    }
+    /* интервалы-решения */
+    (row.ranges || []).forEach(rg => {
+      const a = rg.a === null || rg.a === undefined ? xmin : Math.max(xmin, rg.a);
+      const b = rg.b === null || rg.b === undefined ? xmax : Math.min(xmax, rg.b);
+      s += `<line x1="${fmt(X(a))}" y1="${y}" x2="${fmt(X(b))}" y2="${y}" stroke="${rg.color || '#38bdf8'}" stroke-width="6" stroke-linecap="round"/>`;
+      if (rg.a === null) s += _arrowHead(X(a)+2, y, -1);
+      if (rg.b === null) s += _arrowHead(X(b)-2, y, 1);
+    });
+    /* граничные точки */
+    (row.points || []).forEach(pt => {
+      const xv = X(pt.v);
+      if (pt.pole){
+        s += `<circle cx="${fmt(xv)}" cy="${y}" r="6.5" fill="none" stroke="#fbbf24" stroke-width="2.4"/>`;
+        s += line([xv-5,y+5],[xv+5,y-5], 'tick');
+      } else if (pt.open){
+        s += `<circle cx="${fmt(xv)}" cy="${y}" r="6" fill="#0b1226" stroke="#fbbf24" stroke-width="2.4"/>`;
+      } else {
+        s += `<circle cx="${fmt(xv)}" cy="${y}" r="6" fill="#fbbf24" stroke="#0b1226" stroke-width="1.6"/>`;
+      }
+      if (pt.label) s += txt(xv + (pt.dx || 0), y + (pt.dy !== undefined ? pt.dy : -14), pt.label, pt.cls || '');
+    });
+  });
+  if (f.highlight && rows.length > 1){
+    const y = 114;
+    const a = f.highlight.a === null || f.highlight.a === undefined ? xmin : Math.max(xmin, f.highlight.a);
+    const b = f.highlight.b === null || f.highlight.b === undefined ? xmax : Math.min(xmax, f.highlight.b);
+    s += `<line x1="${fmt(X(a))}" y1="${y}" x2="${fmt(X(b))}" y2="${y}" stroke="#34d399" stroke-width="7" stroke-linecap="round"/>`;
+    s += txt(X((a+b)/2), y - 12, 'пересечение', 'small accT');
+  }
+  return s;
+}
+function figParabola(f){
+  const a = f.a, b = f.b, c = f.c;
+  const xmin = f.xmin !== undefined ? f.xmin : -6;
+  const xmax = f.xmax !== undefined ? f.xmax : 6;
+  const val = x => a*x*x + b*x + c;
+  let ymin = Infinity, ymax = -Infinity;
+  const samples = [];
+  for (let x = xmin; x <= xmax + 1e-9; x += 0.05){ const y = val(x); samples.push([x,y]); ymin = Math.min(ymin,y); ymax = Math.max(ymax,y); }
+  const pad = Math.max(2, (ymax - ymin) * 0.16);
+  ymin = Math.min(0, ymin) - pad; ymax = ymax + pad;
+  const gx0 = 44, gx1 = 356, gy0 = 22, gy1 = 168;
+  const X = x => gx0 + (x - xmin) / (xmax - xmin) * (gx1 - gx0);
+  const Y = y => gy1 - (y - ymin) / (ymax - ymin) * (gy1 - gy0);
+  let s = '';
+  /* сетка */
+  for (let gx = Math.ceil(xmin); gx <= xmax; gx++){
+    s += line([X(gx), gy0],[X(gx), gy1], 'thin');
+    s += txt(X(gx), gy1 + 18, String(gx).replace('-','−'), 'small');
+  }
+  /* оси */
+  if (ymin < 0 && ymax > 0){
+    s += line([gx0-6, Y(0)],[gx1+6, Y(0)], 'ln');
+    s += _arrowHead(gx1+6, Y(0), 1);
+  }
+  if (xmin < 0 && xmax > 0){
+    s += line([X(0), gy0-4],[X(0), gy1], 'thin');
+  }
+  /* сама парабола */
+  s += `<polyline points="${samples.map(p => S(X(p[0]), Y(p[1]))).join(' ')}" fill="none" class="acc"/>`;
+  /* корни и интервалы */
+  const D = b*b - 4*a*c;
+  const ineq = f.ineq || '=';
+  const strict = ineq === '<' || ineq === '>';
+  const le = ineq === '<=' || ineq === '>=';
+  let intervals = [];
+  let roots = [];
+  if (D >= 0){
+    const sq = Math.sqrt(D);
+    roots = [(-b - sq)/(2*a), (-b + sq)/(2*a)].sort((p,q) => p-q);
+    if (f.mode !== 'eq'){
+      const between = (a > 0 && (ineq === '<' || ineq === '<=')) || (a < 0 && (ineq === '>' || ineq === '>='));
+      intervals = between ? [[roots[0], roots[1]]] : [[null, roots[0]], [roots[1], null]];
+    }
+  } else if (f.mode !== 'eq'){
+    const signPositive = val(0) > 0;
+    const satisfied = signPositive ? (ineq === '>' || ineq === '>=') : (ineq === '<' || ineq === '<=');
+    intervals = satisfied ? [[null, null]] : [];
+  }
+  const y0 = Y(0);
+  intervals.forEach(iv => {
+    const xa = iv[0] === null ? xmin : iv[0];
+    const xb = iv[1] === null ? xmax : iv[1];
+    s += `<line x1="${fmt(X(xa))}" y1="${fmt(y0)}" x2="${fmt(X(xb))}" y2="${fmt(y0)}" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>`;
+    if (iv[0] === null) s += _arrowHead(X(xa)+2, y0, -1);
+    if (iv[1] === null) s += _arrowHead(X(xb)-2, y0, 1);
+  });
+  roots.forEach(r => {
+    const xr = X(r);
+    if (f.mode === 'eq' || le){
+      s += `<circle cx="${fmt(xr)}" cy="${fmt(y0)}" r="5.5" fill="#fb7185" stroke="#0b1226" stroke-width="1.6"/>`;
+    } else {
+      s += `<circle cx="${fmt(xr)}" cy="${fmt(y0)}" r="5.5" fill="#0b1226" stroke="#fb7185" stroke-width="2.2"/>`;
+    }
+    s += txt(xr, y0 + 20, String(Math.round(r*10)/10).replace('-','−'), 'small accT');
+  });
+  /* вершина */
+  const xv = -b/(2*a);
+  if (xv >= xmin && xv <= xmax) s += dot([X(xv), Y(val(xv))]);
+  return s;
+}
+function diagramSVG(f){
+  if (!f) return '';
+  let inner = '';
+  if (f.k === 'numline') inner = figNumline(f);
+  else if (f.k === 'parabola') inner = figParabola(f);
+  else return '';
+  return `<svg class="diagram" viewBox="0 0 400 220" role="img" aria-label="Рисунок к задаче">${inner}</svg>`;
+}
+
+/* ================================================================
+   DATA — задания для 8 класса: сложнее, с явным «Дано / Найти»,
+   подсказкой и пошаговым решением.
+================================================================ */
+const MT = [[195,75],[45,185],[355,185]];   // треугольник для Менелая (есть место сверху для продолжения)
+const CT = [[200,40],[45,185],[355,185]];   // треугольник для Чевы
+const ST = [[200,38],[40,185],[360,185]];   // треугольник для подобия
+
+const CATS = [
+{
+  id:'who', title:'Кто есть кто', sub:'рыцари и лжецы · исключение вариантов',
+  grad:'linear-gradient(140deg,#f59e0b,#ea580c)', icon:'who',
+  qs:[
+    { p:100,
+      t:'В трёх мешках лежат <b>орех, конфета и мандарин</b> — в каждом мешке по одному предмету. Известно:<br>• орех не в первом мешке;<br>• мандарин лежит правее ореха.<br>Дед Мороз ищет мандарин. <b>В каком мешке он лежит?</b>',
+      hint:'Начни с ореха. Он не в первом мешке — значит, во втором или третьем. А теперь проверь, какой вариант оставляет место справа для мандарина.',
+      a:'<b>Мандарин — в третьем мешке</b>',
+      s:['Орех не в первом мешке, значит, он во втором или третьем.',
+         'Но мандарин лежит правее ореха. Если бы орех был в третьем мешке, справа от него никого нет — так нельзя.',
+         'Значит, орех во втором мешке, а мандарин — в <b>третьем</b>.'] },
+    { p:200,
+      t:'В волшебной деревне живут <b>рыцари</b> (всегда говорят правду) и <b>обманщики</b> (всегда лгут). Три эльфа сделали заявления:<br><b>Антон:</b> «Мы все рыцари».<br><b>Боря:</b> «Антон — рыцарь».<br><b>Вера:</b> «Антон — обманщик».<br>Кто из них рыцарь, а кто обманщик?',
+      hint:'Предположи сначала, что Антон — рыцарь. Тогда его слова «мы все рыцари» должны быть правдой. Посмотри, что из этого получится для Веры.',
+      a:'<b>Рыцарь только Вера; Антон и Боря — обманщики</b>',
+      s:['Если бы Антон был рыцарем, его утверждение «мы все рыцари» было бы правдой, и все трое оказались бы рыцарями.',
+         'Но тогда Вера, говоря «Антон — обманщик», сказала бы неправду — противоречие. Значит, Антон — обманщик.',
+         'Тогда заявление Веры «Антон — обманщик» истинно, поэтому Вера — рыцарь.',
+         'А Боря говорит «Антон — рыцарь» — это ложь, значит, Боря тоже обманщик. Проверка: Антон-обманщик действительно лжёт, ведь рыцарем является только Вера.'] },
+    { p:300,
+      t:'Пять эльфов — <b>Аня, Боря, Вера, Гоша и Даша</b> — стоят в ряд. Известно:<br>• Гоша стоит самым правым;<br>• Аня стоит не у края;<br>• Боря стоит правее Ани;<br>• Даша стоит между Аней и Борей;<br>• Вера стоит левее Ани;<br>• Аня и Даша стоят рядом.<br><b>В каком порядке слева направо стоят эльфы?</b>',
+      hint:'Сосредоточься на тройке Аня — Даша — Боря. Даша между Аней и Борей и при этом рядом с Аней. Куда можно поставить эту тройку, если Гоша уже занял крайнее правое место, а левее Ани должна встать Вера?',
+      a:'<b>Вера, Аня, Даша, Боря, Гоша</b>',
+      s:['Гоша — пятый (самый правый). Остаётся четыре места слева от него.',
+         'Даша стоит между Аней и Борей и рядом с Аней, значит Даша — сразу справа от Ани, а Боря — ещё правее: цепочка Аня → Даша → Боря.',
+         'Вера левее Ани, а Аня не у края. Если бы Аня была третьей, Даша стала бы четвёртой, а для Бори правее неё места бы не осталось (пятое место занято Гошей).',
+         'Значит, Аня — вторая, Вера — первая, Даша — третья, Боря — четвёртый. Порядок: <b>Вера, Аня, Даша, Боря, Гоша</b>.'] },
+    { p:400,
+      t:'Пять эльфов — <b>Антон, Боря, Вера, Гоша, Женя</b> — по очереди предположили, кто взял со стены волшебную звезду. Звезду взял ровно один из них.<br><b>Антон:</b> «Звезду взял Боря».<br><b>Боря:</b> «Звезду взял не Антон».<br><b>Вера:</b> «Звезду взял Женя».<br><b>Гоша:</b> «Звезду взял не Женя».<br><b>Женя:</b> «Звезду взял Гоша».<br>Известно, что <b>ровно одно</b> из пяти утверждений истинно. Кто взял звезду?',
+      hint:'Перебери пять возможностей — кто взял звезду. Для каждой подсчитай, сколько утверждений окажется истинными, и оставь вариант с ровно одним истинным.',
+      a:'<b>Звезду взял Антон</b>',
+      s:['Проверим каждого кандидата и посчитаем истинные утверждения:',
+         'Взял <b>Антон</b>: истинно только утверждение Гоши («не Женя») — ровно 1. Подходит!',
+         'Взял Боря: истинны Антон, Боря и Гоша — это 3.',
+         'Взяла Вера: истинны Боря и Гоша — это 2.',
+         'Взял Гоша: истинны Боря, Гоша и Женя — это 3.',
+         'Взял Женя: истинны Боря и Вера — это 2.',
+         'Ровно одно истинное утверждение получается, только если звезду взял <b>Антон</b>.'] },
+    { p:500,
+      t:'В волшебной деревне живут <b>рыцари</b> (всегда говорят правду) и <b>обманщики</b> (всегда лгут). Четыре эльфа сказали:<br><b>Аня:</b> «Вера и Гоша одного типа: либо оба рыцари, либо оба обманщики».<br><b>Боря:</b> «Аня и Вера — рыцари».<br><b>Вера:</b> «Боря и Гоша — обманщики».<br><b>Гоша:</b> «Аня — рыцарь».<br>Кто рыцарь, а кто обманщик?',
+      hint:'Начни с Веры. Предположи, что Вера — обманщик, и посмотри, к какому противоречию это приведёт. В её утверждении про Борю и Гошу что-то обязательно сломается.',
+      a:'<b>Рыцарь только Вера; Аня, Боря и Гоша — обманщики</b>',
+      s:['Предположим, что Вера — обманщик. Тогда её утверждение «Боря и Гоша — обманщики» ложно: хотя бы один из них — рыцарь.',
+         'Утверждение Бори «Аня и Вера — рыцари» при этом ложно уже потому, что Вера — обманщик. Значит, Боря — обманщик.',
+         'Аня говорит, что Вера и Гоша одного типа. Вера — обманщик. Если Аня — рыцарь, её слова истинны, и Гоша тоже обманщик; но тогда Гоша-обманщик говорит «Аня — рыцарь» — а это правда, противоречие.',
+         'Если Аня — обманщик, её слова ложны, и Гоша не одного типа с Верой, то есть Гоша — рыцарь. Но тогда Гоша-рыцарь говорит «Аня — рыцарь» — а Аня обманщик, снова противоречие.',
+         'Значит, Вера не может быть обманщиком — она рыцарь. Тогда её слова истинны: Боря и Гоша — обманщики.',
+         'Аня утверждает, что Вера и Гоша одного типа. Но Вера — рыцарь, а Гоша — обманщик: утверждение Ани ложно, Аня — обманщик. Проверка остальных: Боря-обманщик говорит неправду («Аня и Вера — рыцари» — ложь), Гоша-обманщик тоже лжёт («Аня — рыцарь» — ложь). Всё сходится.'] },
+    { p:800, olymp:true,
+      t:'Три эльфа <b>A, B и C</b> стоят так, что каждый видит шляпы двух других, но не видит свою. Шляпы чёрные и белые; заранее известно, что <b>хотя бы одна шляпа чёрная</b>. Играют раундами: в каждом раунде все <b>одновременно</b> называют цвет своей шляпы, только если точно его знают; если не знают — молчат.<br>Эльф <b>A</b> видит, что шляпы B и C — чёрные. Первый и второй раунды прошли в полной тишине.<br><b>Что A может объявить в третьем раунде?</b>',
+      hint:'Предположи, что шляпа у A белая. Тогда чёрных шляп ровно две — у B и C. Что B и C должны были понять после первого раунда тишины? А что произойдёт во втором раунде?',
+      a:'<b>A объявит: «Моя шляпа чёрная»</b>',
+      s:['Предположим, что шляпа у A белая. Тогда чёрные шляпы — только у B и C.',
+         'Каждый из B и C видит одну чёрную шляпу (друг у друга) и одну белую (у A). В первом раунде они молчат: каждый ещё может быть белым, если чёрная шляпа только одна — та, что он видит.',
+         'Но после первого раунда тишины B рассуждает так: «Если бы моя шляпа была белой, чёрная была бы только у C. Тогда C видел бы две белые шляпы и, зная, что хотя бы одна шляпа чёрная, объявил бы в первом раунде, что у него чёрная». Тишина первого раунда это опровергает — значит, B понимает, что его шляпа чёрная, и объявляет это во втором раунде. То же самое — в C.',
+         'Но второй раунд тоже прошёл в тишине. Значит, предположение «шляпа A белая» неверно.',
+         'Следовательно, в третьем раунде A объявляет: <b>«Моя шляпа чёрная»</b>.'] },
+  ]
+},
+{
+  id:'parity', title:'Чётность и инварианты', sub:'чёт/нечет · неизменные свойства',
+  grad:'linear-gradient(140deg,#10b981,#0d9488)', icon:'parity',
+  qs:[
+    { p:100,
+      t:'На доске написаны числа <b>1, 2, 3, …, 10</b>. Разрешается стереть любые два числа и вместо них написать их сумму. Так делают, пока не останется одно число. <b>Чётным или нечётным оно будет?</b>',
+      hint:'Следи не за отдельными числами, а за суммой всех чисел на доске. Что с ней происходит при такой операции?',
+      a:'<b>Останется нечётное число</b>',
+      s:['Сумма всех чисел на доске при операции не меняется: вместо a и b записывают a + b.',
+         'Изначальная сумма 1 + 2 + … + 10 = 55 — нечётная.',
+         'Значит, и последнее оставшееся число равно 55 — оно <b>нечётное</b>.'] },
+    { p:200,
+      t:'В коробке лежат <b>9 красных и 8 синих</b> шаров. Эльф достаёт два шара. Если они <b>одного цвета</b>, он возвращает в коробку <b>один красный</b> шар. Если разного — возвращает оба и пробует снова. Так продолжается, пока в коробке не останется один шар. <b>Какого он цвета?</b>',
+      hint:'Пары разного цвета ничего не меняют. Посчитай, сколько раз произойдёт «настоящая» операция, и следи только за чётностью числа красных шаров.',
+      a:'<b>Останется красный шар</b>',
+      s:['Настоящая операция (два одинаковых шара) каждый раз уменьшает общее число шаров на 1: два шара убирают, один возвращают.',
+         'Шаров было 17, останется 1, значит, операция произойдёт ровно 16 раз.',
+         'Как меняется число красных шаров? Пара красных → возвращают красный: красных становится на 1 меньше. Пара синих → возвращают красный: красных становится на 1 больше. В обоих случаях чётность числа красных шаров переворачивается.',
+         'Красных шаров сначала 9 — нечётно. После 16 переворотов чётность та же: нечётно. Когда останется один шар, красных шаров нечётное число — значит, этот шар <b>красный</b>.'] },
+    { p:300,
+      t:'С шахматной доски <b>8×8</b> срезали две противоположные угловые клетки. Можно ли оставшуюся часть полностью покрыть <b>доминошками 2×1</b> (их можно поворачивать) — без перекрытий и пропусков?',
+      hint:'Раскрась доску в два цвета, как шахматную. Сколько клеток каждого цвета срезали? А сколько клеток каждого цвета закрывает одна доминошка?',
+      a:'<b>Нельзя</b>',
+      s:['Раскрасим доску по-шахматному. Противоположные угловые клетки имеют один и тот же цвет — скажем, чёрный.',
+         'После срезания на доске осталось: чёрных клеток 30, белых 32 (всего 62 клетки, минус две чёрные).',
+         'Каждая доминошка 2×1 закрывает ровно одну чёрную и одну белую клетку. Для покрытия нужны были бы 31 чёрная и 31 белая клетка.',
+         'Чёрных клеток только 30 — <b>покрытие невозможно</b>.'] },
+    { p:400,
+      t:'На доске написаны числа <b>1, 2, …, 20</b>. Разрешается выбрать любые два числа <b>a</b> и <b>b</b> и заменить их одним числом <b>|a − b|</b>. Процесс продолжают, пока не останется одно число. <b>Может ли оно оказаться равным 7?</b>',
+      hint:'Посмотри на чётность суммы всех чисел на доске. Сравни чётность a + b и |a − b| — они одинаковы или разные?',
+      a:'<b>Нет, конечное число обязательно чётное</b>',
+      s:['Посмотрим, как меняется чётность суммы всех чисел на доске при замене a и b на |a − b|.',
+         'Чётность a + b и |a − b| одинакова: различие между ними — удвоенное меньшее из чисел, а 2·что-то всегда чётно. Значит, чётность общей суммы не меняется.',
+         'Исходная сумма 1 + 2 + … + 20 = 210 — чётная. Значит, и последнее число чётное.',
+         'Семёрка нечётная, поэтому получиться не может.'] },
+    { p:500,
+      t:'На празднике 15 гостей. Некоторые пары обменялись рукопожатиями; рукопожатие взаимно, а с самим собой не жмут. <b>Докажите</b>, что число гостей, пожав руку <b>нечётное</b> число раз, — чётно.',
+      hint:'Для каждого гостя посчитай, сколько у него рукопожатий, и сложи все эти числа. Попробуй посчитать ту же сумму другим способом — по самим рукопожатиям.',
+      a:'<b>Таких гостей чётное число — утверждение доказано</b>',
+      s:['Для каждого гостя отметим, сколько раз он пожал руку, и сложим все полу́ченные числа.',
+         'Посчитаем эту сумму по-другому: каждое рукопожатие учитывается дважды — один раз для одного участника, один раз для другого. Значит, сумма равна удвоенному числу рукопожатий, то есть она чётная.',
+         'Теперь посмотрим на сумму по модулю 2: гость с чётным числом рукопожатий даёт вклад 0, а с нечётным — вклад 1.',
+         'Сумма чётна, значит, число нечётных вкладов тоже чётно. То есть гостей с нечётным числом рукопожатий — <b>чётное число</b>.'] },
+    { p:800, olymp:true,
+      t:'Восемь карточек лежат в порядке <b>1, 2, 3, 4, 5, 6, 7, 8</b>. За один ход меняют местами две <b>соседние</b> карточки. Фокусник утверждает, что после <b>99 ходов</b> карточки снова лежат в исходном порядке. <b>Докажите, что он ошибается.</b>',
+      hint:'Для каждой пары карточек посмотри, в каком порядке они лежат относительно своих номеров. Что происходит с этим порядком при обмене соседних карточек?',
+      a:'<b>После 99 ходов исходный порядок невозможен</b>',
+      s:['Назовём пару карточек «перевёрнутой», если меньший номер стоит правее большего. В исходном порядке перевёрнутых пар нет — их 0.',
+         'При обмене двух соседних карточек их взаимный порядок меняется, а порядок каждой из них относительно всех остальных карточек не меняется.',
+         'Значит, число перевёрнутых пар при каждом ходе меняется ровно на 1: его чётность переворачивается каждый ход.',
+         'После 99 ходов чётность перевёрнута нечётное число раз — число перевёрнутых пар нечётно. В исходном же порядке их 0 (чётно). Значит, после 99 ходов порядок <b>не может</b> совпасть с исходным. Фокусник ошибается.'] },
+  ]
+},
+{
+  id:'diri', title:'Принцип Дирихле', sub:'ящики · совпадающие остатки',
+  grad:'linear-gradient(140deg,#06b6d4,#2563eb)', icon:'diri',
+  qs:[
+    { p:100,
+      t:'В мешке лежат шары только <b>двух цветов</b>, но их много. Дед Мороз достаёт шары вслепую по одному. Какое <b>наименьшее</b> число шаров достаточно достать, чтобы гарантированно среди взятых оказались <b>два одного цвета</b>?',
+      hint:'Подумай о худшем случае: первые шары могут быть разного цвета. Сколько разных цветов у тебя всего может встретиться?',
+      a:'<b>Достаточно трёх шаров</b>',
+      s:['Первые два шара могут оказаться разного цвета — это ещё не пара.',
+         'Но цветов всего два. Третий шар по цвету совпадает с одним из первых двух.',
+         'Значит, уже среди трёх шаров гарантированно есть <b>два одного цвета</b>.'] },
+    { p:200,
+      t:'В классе <b>29 учеников</b>. Докажите, что среди них есть хотя бы двое, родившихся <b>в одном месяце</b>.',
+      hint:'Раздели учеников на группы по месяцу рождения. Сколько таких групп? Что будет, если попробовать раздать всем разные месяцы?',
+      a:'<b>Такие ученики обязательно найдутся</b>',
+      s:['Месяцев всего 12. Разобьём учеников на 12 групп по месяцу рождения.',
+         'Если бы в разных месяцах родились все ученики, разных месяцев понадобилось бы 29 — а их только 12. Противоречие.',
+         'Значит, в одной из групп минимум два ученика: <b>в одном месяце родились хотя бы двое</b>.'] },
+    { p:300,
+      t:'Даны любые <b>6 целых чисел</b>. Докажите, что среди них обязательно найдутся два, <b>разность которых делится на 5</b>.',
+      hint:'Раздели каждое число на 5 и посмотри на остатки. Сколько разных остатков может быть? У чисел может быть остаток 0, 1, 2, 3 или 4.',
+      a:'<b>Такая пара обязательно существует</b>',
+      s:['При делении на 5 любое целое число даёт один из пяти остатков: 0, 1, 2, 3, 4.',
+         'Чисел шесть, а остатков всего пять. По принципу Дирихле два числа дадут одинаковый остаток r.',
+         'Их разность делится на 5: если числа равны 5a + r и 5b + r, разность равна 5(a − b).'] },
+    { p:400,
+      t:'В тёмном ящике лежат <b>7 пар носков трёх цветов</b> (в каждой паре носки одного цвета). Сколько носков достаточно достать вслепую, чтобы <b>гарантированно</b> получить два носка одного цвета?',
+      hint:'Подумай о самом неудачном раскладе: как долго можно тянуть носки так, чтобы цвета не повторялись?',
+      a:'<b>Достаточно четырёх носков</b>',
+      s:['Чтобы цвета не повторялись, можно достать не больше одного носка каждого цвета — всего не больше трёх носков (по одному каждого из трёх цветов).',
+         'Четвёртый носок уже не может быть «новым» по цвету: его цвет совпадает с одним из первых трёх.',
+         'Значит, четырёх носков <b>гарантированно</b> достаточно.'] },
+    { p:500,
+      t:'Даны любые <b>5 целых чисел</b>. Докажите, что среди них можно выбрать <b>три числа</b>, сумма которых <b>делится на 3</b>.',
+      hint:'Посмотри на остатки чисел при делении на 3. Что будет, если встретятся все три остатка 0, 1 и 2? А если какой-то остаток, наоборот, не встретится?',
+      a:'<b>Такие три числа всегда найдутся</b>',
+      s:['Остатки при делении на 3 бывают только трёх видов: 0, 1, 2.',
+         'Если встречаются все три остатка, возьмём по одному числу каждого вида: их сумма даёт остаток 0 + 1 + 2 = 3, то есть делится на 3.',
+         'Если же какого-то остатка нет, чисел всего двух видов остатков, а чисел пять. По принципу Дирихле хотя бы три числа имеют одинаковый остаток r.',
+         'Каждое такое число имеет вид 3k + r, поэтому сумма трёх чисел равна 3(k₁ + k₂ + k₃) + 3r и делится на 3. Готово.'] },
+    { p:800, olymp:true,
+      t:'Из чисел <b>1, 2, …, 10</b> выбрали любые <b>6 различных</b> чисел. Докажите, что среди выбранных обязательно есть два числа, <b>одно из которых делится на другое</b>.',
+      hint:'Разбей все десять чисел на пять групп так, чтобы внутри каждой группы одно число делилось на другое. Шесть выбранных чисел и пять групп — что говорит принцип Дирихле?',
+      a:'<b>Такая пара обязательно найдётся</b>',
+      s:['Разобьём числа 1–10 на пять групп:<br><b>{1, 2, 4, 8}, {3, 6}, {5, 10}, {7}, {9}</b>.',
+         'Выбрано 6 чисел, а групп всего 5. По принципу Дирихле хотя бы в одной группе выбрано не меньше двух чисел.',
+         'В группе {1, 2, 4, 8} любые два числа — степени двойки, меньшее делит большее. В парах {3, 6} и {5, 10} — то же самое.',
+         'Одинаковые группы {7} и {9} не могут содержать два разных числа. Значит, нужная пара нашлась в какой-то из первых трёх групп: <b>одно число делится на другое</b>.'] },
+  ]
+},
+{
+  id:'game', title:'Игры и стратегии', sub:'последний ход · симметрия · обратный ход',
+  grad:'linear-gradient(140deg,#8b5cf6,#6d28d9)', icon:'game',
+  qs:[
+    { p:100,
+      t:'В мешке <b>7 конфет</b>. Двое по очереди берут по <b>1 или 2</b> конфеты. Кто берёт последнюю конфету — выигрывает. <b>Кто выиграет при правильной игре?</b>',
+      hint:'Первому выгодно оставить противнику 6 конфет. Дальше следи за парами ходов: противник берёт 1–2 конфеты, а ты добавляешь столько, чтобы в сумме за два хода ушло ровно 3.',
+      a:'<b>Выиграет первый игрок</b>',
+      s:['Первый берёт 1 конфету — остаётся 6.',
+         'Дальше первый каждый раз дополняет ход противника «до трёх»: если противник взял 1, первый берёт 2; если противник взял 2, первый берёт 1.',
+         'После ходов первого остаётся 6, потом 3, потом 0. <b>Последнюю конфету берёт первый</b> — он и выигрывает.'] },
+    { p:200,
+      t:'В мешке <b>15 конфет</b>. Двое по очереди берут по <b>1, 2 или 3</b> конфеты. Кто берёт последнюю — выигрывает. <b>Кто выиграет при правильной игре?</b>',
+      hint:'Оставляй противнику кратное четырём число конфет: 12, потом 8, потом 4. Каким должен быть первый ход, чтобы после него осталось 12?',
+      a:'<b>Выиграет первый игрок</b>',
+      s:['Первый берёт 3 конфеты — остаётся 12.',
+         'Дальше первый дополняет каждый ход противника до четырёх: взял противник 1 — первый берёт 3; взял 2 — первый берёт 2; взял 3 — первый берёт 1.',
+         'После ходов первого остаётся 12, потом 8, потом 4, потом 0. <b>Последний ход — у первого</b>, он выигрывает.'] },
+    { p:300,
+      t:'В мешке <b>10 конфет</b>. Двое по очереди берут по <b>1 или 2</b> конфеты, но теперь <b>кто берёт последнюю конфету — проигрывает</b>. Кто выиграет при правильной игре?',
+      hint:'Разбери игру назад, начиная с маленьких кучек. При каком числе конфет игрок, которому предстоит ходить, уже проигрывает?',
+      a:'<b>Выиграет второй игрок</b>',
+      s:['Разбираем назад. При одной конфете игрок вынужден взять её — и проигрывает: положение «1» проигрышное.',
+         'При 2 или 3 конфетах игрок берёт столько, чтобы осталась 1 конфета у противника, — выигрывающие положения.',
+         'При 4 конфетах любой ход ведёт в выигрывающие для противника положения (2 или 3), значит, «4» — проигрышное. Дальше так же получаются проигрышные положения 1, 4, 7, 10.',
+         'Конфет 10 — проигрышное положение для того, кто ходит первым. Второй игрок всё время оставляет 7, 4 и наконец 1 конфету, и первый вынужден взять последнюю. <b>Выигрывает второй</b>.'] },
+    { p:400,
+      t:'На круглой гирлянде <b>12 лампочек</b>. Двое по очереди зажигают по одной ещё не горящей лампочке. Кто зажжёт последнюю лампочку — <b>выигрывает</b>. Кто выиграет при правильной игре?',
+      hint:'Разбей лампочки на 6 пар диаметрально противоположных. Второй игрок может зажигать лампочку напротив той, что только что зажёг первый. Почему эта лампочка всегда свободна?',
+      a:'<b>Выиграет второй игрок</b>',
+      s:['Разобьём 12 лампочек на 6 диаметрально противоположных пар.',
+         'Стратегия второго: на ход первого отвечать лампочкой <b>напротив</b> только что зажжённой.',
+         'Эта лампочка всегда свободна: после каждого хода второго все зажжённые лампочки симметричны, поэтому у лампочки, которую только что зажёг первый, её пара ещё не зажжена (иначе первый зажёг бы уже занятую лампочку по симметрии).',
+         'Значит, второй всегда может ответить и делает <b>последний, 12-й ход</b>. Выигрывает второй.'] },
+    { p:500,
+      t:'В мешке <b>20 конфет</b>. Двое по очереди берут <b>1, 3 или 4</b> конфеты. Кто берёт последнюю — выигрывает. <b>Кто выиграет при правильной игре?</b>',
+      hint:'Разбери проигрышные положения назад по остаткам при делении на 7. Первый ход — взять 4 конфеты. Что останется?',
+      a:'<b>Выиграет первый игрок</b>',
+      s:['Разберём проигрышные положения по остаткам при делении на 7. Положение 0 проигрышно (ходить некуда и нечем). Положение 2 тоже проигрышно: можно взять только 1, что ведёт в положение 1, а из него следующим ходом берут последнюю конфету.',
+         'Остатки 1, 3 и 4 выигрышны: из них можно сходить в 0 (взять 1, 3 или 4 конфет соответственно). Остаток 5 выигрышен (сходить взятием 3 в остаток 2), остаток 6 — выигрышен (взять 4 и перейти в остаток 2).',
+         'Из проигрышных остатков 0 и 2 все ходы ведут в выигрышные остатки, поэтому проигрышные положения — это все числа, дающие остаток 0 или 2 при делении на 7: 0, 2, 7, 9, 14, 16, …',
+         'Первый игрок берёт 4 конфеты и оставляет <b>16</b> — проигрышное положение для противника. Дальше первый всякий раз возвращает игру в остаток 0 или 2 и в итоге берёт последнюю конфету.'] },
+    { p:800, olymp:true,
+      t:'В мешке <b>21 конфета</b>. За ход разрешается взять <b>любое положительное нечётное</b> число конфет (1, 3, 5, …), но не больше, чем осталось. Кто берёт последнюю — выигрывает. <b>Кто выиграет при правильной игре?</b>',
+      hint:'Сколько конфет останется, если взять сразу 19? А что вынужден сделать игрок при двух оставшихся конфетах? Рассмотри чётные и нечётные количества конфет по отдельности.',
+      a:'<b>Выиграет первый игрок</b>',
+      s:['Заметим: при двух конфетах игрок проигрывает — он может взять только 1 конфету, и последнюю заберёт противник.',
+         'Если конфет чётное число и оно больше двух, любой нечётный ход оставляет нечётное число конфет, из которого можно снова оставить 2.',
+         'Первый игрок берёт сразу 19 конфет (нечётное число) — остаётся 2.',
+         'Второй вынужден взять 1 конфету, остаётся 1, и её забирает первый. <b>Выигрывает первый игрок</b>.'] },
+  ]
+},
+{
+  id:'weigh', title:'Взвешивания и переливания', sub:'весы · кувшины · монеты',
+  grad:'linear-gradient(140deg,#f43f5e,#be123c)', icon:'weigh',
+  qs:[
+    { p:100,
+      t:'Среди <b>3 внешне одинаковых монет</b> одна монета <b>легче</b> остальных. Как найти лёгкую монету <b>одним взвешиванием</b> на чашечных весах без гирь?',
+      hint:'Положи на каждую чашу по одной монете. Что скажут весы, если монеты одинаковы по весу? А если одна легче?',
+      a:'<b>Сравнить две монеты; третья — запасная</b>',
+      s:['Кладём по одной монете на чаши весов, третья остаётся в стороне.',
+         'Если весы наклонились, лёгкая монета — та, что на поднявшейся чаше.',
+         'Если весы в равновесии, обе взвешенные монеты настоящие, а лёгкая — та третья, что осталась в стороне.'] },
+    { p:200,
+      t:'Имеются пустые кувшины на <b>3 л</b> и <b>5 л</b> и неограниченный запас воды. Как отмерить ровно <b>4 л</b> воды? Кувшин можно заполнять целиком и переливать воду из одного кувшина в другой.',
+      hint:'Начни с большого кувшина: наполни его и перелей в маленький. Сколько воды останется в большом? Дальше из маленького кувшина воду нужно вылить — и перелить туда остаток.',
+      a:'<b>В большом кувшине останется 4 л</b>',
+      s:['Наполняем кувшин на 5 л и переливаем в кувшин на 3 л до полного. В большом кувшине остаётся 5 − 3 = 2 л, маленький полон.',
+         'Выливаем воду из маленького кувшина и переливаем в него оставшиеся 2 л из большого.',
+         'Снова наполняем большой кувшин на 5 л и доливаем в маленький до полного: в маленький войдёт ещё 3 − 2 = 1 л.',
+         'В большом кувшине остаётся 5 − 1 = <b>4 л</b>. Готово.'] },
+    { p:300,
+      t:'Среди <b>9 монет</b> одна <b>тяжелее</b> остальных (на вид одинаковых). Как найти тяжёлую монету <b>двумя взвешиваниями</b> на чашечных весах без гирь?',
+      hint:'Раздели монеты на три кучки по 3. Взвесь две кучки: тяжёлая монета утянет свою чашу вниз, а если весы ровные — она в третьей кучке.',
+      a:'<b>Каждое взвешивание делит подозреваемых на три части</b>',
+      s:['Делим монеты на три кучки по 3 монеты. Взвешиваем две кучки.',
+         'Если одна чаша опустилась, тяжёлая монета — в этой кучке. Если весы в равновесии, тяжёлая монета — в третьей, невзвешенной кучке.',
+         'Теперь в подозрительной кучке 3 монеты. Взвешиваем две из них: опустившаяся чаша укажет тяжёлую монету, а если весы ровные — тяжелее третья монета, та, что осталась в стороне.'] },
+    { p:400,
+      t:'Среди <b>10 монет</b> одна <b>легче</b> остальных. Докажите, что <b>двумя</b> взвешиваниями гарантированно найти её <b>нельзя</b>, а <b>тремя можно</b>.',
+      hint:'Каждое взвешивание имеет три исхода: левая чаша вниз, правая чаша вниз или равновесие. Сколько разных цепочек исходов может дать два взвешивания? А монет десять…',
+      a:'<b>Минимум — три взвешивания</b>',
+      s:['Почему двух мало. Каждое взвешивание даёт один из трёх исходов, поэтому два взвешивания — это не больше 3 × 3 = 9 разных цепочек исходов (дерево решений с девятью листьями).',
+         'А лёгкой монетой может оказаться любая из десяти — десять разных возможностей. Девятью цепочками исходов десять возможностей различить нельзя: найдётся монета, которую этим способом в каком-то случае не найдут.',
+         'Почему трёх хватает. Взвешиваем 3 против 3, четыре монеты остаются в стороне.',
+         'Если весы наклонились, лёгкая монета в кучке из трёх на поднявшейся чаше — её находим ещё одним взвешиванием (1 против 1).',
+         'Если весы в равновесии, лёгкая монета среди четырёх оставшихся. Взвешиваем 2 против 2: поднявшаяся пара содержит лёгкую монету. Третьим взвешиванием 1 против 1 находим её.'] },
+    { p:500,
+      t:'Среди <b>27 монет</b> одна <b>легче</b> остальных. Как найти её <b>тремя</b> взвешиваниями? И почему <b>двумя</b> это сделать нельзя?',
+      hint:'Каждое взвешивание умеет делить подозреваемых на три равные части. 27 делится на 3 три раза подряд… Посчитай исходы двух взвешиваний для доказательства невозможности.',
+      a:'<b>Три взвешивания по схеме «втрое меньше»</b>',
+      s:['Делим 27 монет на три кучки по 9. Взвешиваем две кучки: если чаша поднялась — лёгкая монета в ней; если равновесие — в третьей кучке. Осталось 9 подозреваемых.',
+         'Снова делим на три кучки по 3 и взвешиваем две из них — остаётся 3 подозреваемых.',
+         'Третье взвешивание: 1 против 1. Наклонилась — лёгкая на поднявшейся чаше; равновесие — лёгкая третья монета.',
+         'Почему нельзя двумя: два взвешивания дают не больше 3 × 3 = 9 цепочек исходов, а монет 27. Различить все 27 возможностей девятью цепочками невозможно.'] },
+    { p:800, olymp:true,
+      t:'Имеются <b>12 монет</b>. Одна из них фальшивая: она может быть <b>тяжелее или легче</b> настоящих, но на вид не отличается. Как за <b>3 взвешивания</b> на чашечных весах гарантированно найти фальшивую монету и определить, тяжелее она или легче?',
+      hint:'Сначала взвесь 4 монеты против 4. Если весы в равновесии, фальшивая — среди четырёх оставшихся. Если наклонились, подозреваемых восемь: четыре могут быть тяжелее, четыре — легче.',
+      a:'<b>Фальшивую монету и её тип находят за три взвешивания</b>',
+      s:['<b>Взвешивание 1:</b> монеты 1, 2, 3, 4 против 5, 6, 7, 8.',
+         '<b>Случай «равновесие».</b> Фальшивая монета среди 9, 10, 11, 12, а монеты 1–8 настоящие. Взвешивание 2: 9 против 10. Если весы наклонились, взвешиваем монету, что была на опустившейся чаше, против настоящей монеты 1: она покажет, тяжелее фальшивка или легче, а сама монета найдена парой «подозрительных» из второго взвешивания. Если весы в равновесии, фальшивая — 11 или 12, и взвешивание 3 (11 против 12) находит её: опустившаяся монета тяжелее, поднявшаяся — легче.',
+         '<b>Случай «левая чаша опустилась».</b> Тогда фальшивая может быть тяжёлой среди 1–4 или лёгкой среди 5–8. Взвешивание 2: 1, 2, 5 против 3, 6, 9 (монета 9 настоящая). Равновесие — кандидаты 4 (тяжёлая), 7 и 8 (лёгкие): взвешиваем 7 против 8. Левая чаша опустилась — кандидаты 1 и 2 (тяжёлые) или 6 (лёгкая): взвешиваем 1 против 2. Левая чаша поднялась — кандидаты 3 (тяжёлая) и 5 (лёгкая): взвешиваем 5 против настоящей 9.',
+         '<b>Случай «правая чаша опустилась»</b> разбирается зеркально: тяжёлыми могут быть 5–8, лёгкими — 1–4, а второе взвешивание — 5, 6, 1 против 7, 2, 9.',
+         'В каждом случае третье взвешивание из двух-трёх кандидатов точно указывает фальшивую монету и то, тяжелее она настоящих или легче.'] },
+  ]
+},
+];
+
+const POINTS = [100,200,300,400,500,800];
+const TIMES = {
+  '45': {100:30, 200:45, 300:60, 400:75, 500:90, 800:120},
+  '30': {100:20, 200:30, 300:45, 400:60, 500:75, 800:90}
+};
+const TOTAL_Q = CATS.reduce((n,c) => n + c.qs.length, 0);
+
+/* ================================================================
+   STATE
+================================================================ */
+const TEAM_GRADS = [
+  'linear-gradient(140deg,#f43f5e,#b91c1c)',
+  'linear-gradient(140deg,#06b6d4,#1d4ed8)',
+  'linear-gradient(140deg,#f59e0b,#ea580c)'
+];
+const TEAM_DOTS = ['#f43f5e','#06b6d4','#f59e0b'];
+const NAME_POOL = ['Снежинки','Эльфы','Снеговики','Олени','Морозики','Звёздочки','Снегурочки','Ёлочки','Фонарики','Снежинки'];
+const LS_KEY = 'olympiad-logic-jeopardy-v1';
+
+let pace = '45';
+let teams = [];
+let used = new Set();
+let turn = 0;
+let active = null;             // {cat, q}
+let editing = false;
+let lastEvent = 'Выберите вопрос на табло!';
+let lessonTotal = 45 * 60, lessonLeft = 45 * 60, lessonRun = false;
+let qLeft = 0, qLimit = 0, qRun = false, qTimerId = null;
+
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function fmtTime(s){ s = Math.max(0, s); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify({ teams, used:[...used], turn, pace, lessonLeft, screen: currentScreen })); }catch(e){}
+}
+let currentScreen = 'setup';
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY); if (!raw) return false;
+    const s = JSON.parse(raw);
+    if (!s.teams || s.teams.length !== 3) return false;
+    teams = s.teams; used = new Set(s.used || []); turn = s.turn || 0;
+    pace = s.pace || '45'; lessonTotal = pace === '45' ? 2700 : 1800; lessonLeft = s.lessonLeft ?? lessonTotal;
+    lessonRun = false;
+    return s.screen === 'game' || s.screen === 'final' ? s.screen : 'setup';
+  }catch(e){ return false; }
+}
+
+/* ================================================================
+   CONFETTI (без внешних библиотек)
+================================================================ */
+function burst(big){
+  const cv = $('confetti'); if (!cv) return;
+  const ctx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#fbbf24','#38bdf8','#fb7185','#34d399','#a78bfa','#fff'];
+  const N = big ? 220 : 110;
+  const ps = Array.from({length:N}, () => ({
+    x: innerWidth/2 + (Math.random()-.5)*innerWidth*.5,
+    y: innerHeight*.55,
+    vx:(Math.random()-.5)*11, vy:-Math.random()*11-4,
+    s:Math.random()*7+3, c:cols[(Math.random()*cols.length)|0],
+    r:Math.random()*Math.PI, vr:(Math.random()-.5)*.3
+  }));
+  const t0 = performance.now();
+  function frame(t){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    const el = t - t0;
+    ps.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += .28; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r);
+      ctx.globalAlpha = Math.max(0, 1 - el/2000);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62); ctx.restore();
+    });
+    if (el < 2000) requestAnimationFrame(frame); else ctx.clearRect(0,0,cv.width,cv.height);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ================================================================
+   RENDER: setup / board / scores / final
+================================================================ */
+function catIcon(kind){
+  const s = 'width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.94)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+  if (kind === 'who') return `<svg ${s}><circle cx="12" cy="12" r="8.5"/><path d="M9.4 9.1c.3-1.4 1.3-2.2 2.6-2.2 1.5 0 2.6 1 2.6 2.3 0 1.8-2.4 1.9-2.6 3.2"/><circle cx="12" cy="16.3" r="1" fill="#fff"/></svg>`;
+  if (kind === 'parity') return `<svg ${s}><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5 A8.5 8.5 0 0 1 12 20.5 A4.25 4.25 0 0 1 12 12 A4.25 4.25 0 0 0 12 3.5"/><circle cx="12" cy="7.6" r="1.1" fill="#fff"/><circle cx="12" cy="16.4" r="1.1" fill="#fff"/></svg>`;
+  if (kind === 'diri') return `<svg ${s}><rect x="3.5" y="4" width="7" height="6" rx="1"/><rect x="13.5" y="4" width="7" height="6" rx="1"/><rect x="8.5" y="14" width="7" height="6" rx="1"/><circle cx="7" cy="7" r="1.1" fill="#fff"/><circle cx="17" cy="7" r="1.1" fill="#fff"/><circle cx="12" cy="17" r="1.1" fill="#fff"/></svg>`;
+  if (kind === 'game') return `<svg ${s}><circle cx="12" cy="5.8" r="2.7"/><path d="M8.6 10.4 H15.4 L14.7 15.2 H9.3 Z"/><path d="M6.2 15.2 H17.8 L16.8 19.4 H7.2 Z"/><path d="M4.5 21 H19.5"/></svg>`;
+  return `<svg ${s}><path d="M12 4 V20 M5.5 21 H18.5 M12 5.5 H4.5 M12 5.5 H19.5"/><path d="M4.5 5.5 L2.7 10.5 M4.5 5.5 L6.3 10.5 M2.4 11.5 Q4.5 14.2 6.6 11.5"/><path d="M19.5 5.5 L17.7 10.5 M19.5 5.5 L21.3 10.5 M17.4 11.5 Q19.5 14.2 21.6 11.5"/></svg>`;
+}
+function renderPills(){
+  $('catPills').innerHTML = CATS.map(c =>
+    `<span class="pill" style="background:${c.grad}">${c.title} · ${c.sub}</span>`).join('');
+}
+function sortedTeams(){ return teams.map((t,i) => ({...t, idx:i})).sort((a,b) => b.score - a.score); }
+function leaderIdx(){
+  const st = sortedTeams();
+  return st.length && st[0].score > 0 ? st[0].idx : -1;
+}
+function renderScores(){
+  const lead = leaderIdx();
+  $('scorebar').innerHTML = teams.map((t,i) => `
+    <div class="score ${turn === i && used.size < TOTAL_Q ? 'turn' : ''}" style="--tc:${TEAM_DOTS[i]}">
+      <div class="in">
+        <div style="min-width:0">
+          <div class="nm">${esc(t.name)} ${lead === i ? '👑' : ''}</div>
+          <div class="st">${turn === i && used.size < TOTAL_Q ? '● выбирает вопрос' : t.correct + ' верных ответов'}</div>
+        </div>
+        <div class="sc">${t.score}</div>
+      </div>
+      ${editing ? `<div class="editRow">
+        <button type="button" class="minus" data-adj="${i},-100">−100</button>
+        <button type="button" class="plus" data-adj="${i},100">+100</button>
+        <button type="button" class="plus" data-adj="${i},500">+500</button>
+        <button type="button" class="minus" data-adj="${i},-500">−500</button>
+      </div>` : ''}
+    </div>`).join('');
+  document.querySelectorAll('[data-adj]').forEach(b => b.addEventListener('click', () => {
+    const [i, d] = b.dataset.adj.split(',').map(Number);
+    teams[i].score += d; renderScores(); save();
+  }));
+}
+function renderBoard(){
+  let h = '<div class="brow">';
+  h += CATS.map(c => `<div class="catHead" style="background:${c.grad}">${catIcon(c.icon)}<div class="t">${c.title}</div><div class="s">${c.sub}</div></div>`).join('');
+  h += '</div>';
+  POINTS.forEach(p => {
+    h += '<div class="brow">';
+    CATS.forEach(c => {
+      const q = c.qs.find(x => x.p === p);
+      const id = c.id + '-' + p;
+      const done = used.has(id);
+      h += `<button type="button" class="cell ${p === 800 ? 'olymp' : ''}" data-q="${id}" ${done ? 'disabled' : ''}>${done ? '✓<span class="ot">сыграно</span>' : p + (p === 800 ? '<span class="ot">★ олимпиадный</span>' : '')}</button>`;
+    });
+    h += '</div>';
+  });
+  $('board').innerHTML = h;
+  document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+    const [cid, p] = b.dataset.q.split('-');
+    const cat = CATS.find(c => c.id === cid);
+    const q = cat.qs.find(x => x.p === Number(p));
+    openQuestion(cat, q);
+  }));
+  const pct = Math.round(used.size / TOTAL_Q * 100);
+  $('progFill').style.width = pct + '%';
+  $('progTxt').textContent = used.size + '/' + TOTAL_Q;
+  $('evTxt').textContent = lastEvent;
+}
+function renderClock(){
+  $('clockTxt').textContent = fmtTime(lessonLeft);
+  $('clockChip').classList.toggle('warn', lessonLeft <= 300);
+  $('clockBtn').textContent = lessonRun ? '⏸ Пауза' : '▶ Идёт урок';
+}
+function renderAll(){ renderScores(); renderBoard(); renderClock(); }
+function showScreen(name){
+  currentScreen = name;
+  $('setupScr').classList.toggle('hidden', name !== 'setup');
+  $('gameScr').classList.toggle('hidden', name !== 'game');
+  $('finalScr').classList.toggle('hidden', name !== 'final');
+  window.scrollTo({ top:0 });
+}
+function renderFinal(){
+  const st = sortedTeams();
+  const [f, s1, t1] = st;
+  $('finalTitle').textContent = 'Побеждает «' + f.name + '»! 🏆';
+  $('finalSub').innerHTML = 'Итоговый счёт: <b style="color:#fff">' + f.score + ' баллов</b> · верных ответов: ' + f.correct +
+    (used.size < TOTAL_Q ? ' · игра завершена досрочно, сыграно вопросов: ' + used.size + '/' + TOTAL_Q : ' · сыграны все ' + TOTAL_Q + ' вопросов');
+  const pod = [
+    { t:s1, place:2, h:110, em:'🥈' },
+    { t:f,  place:1, h:170, em:'👑' },
+    { t:t1, place:3, h:80,  em:'🥉' }
+  ];
+  $('podium').innerHTML = pod.map(x => `
+    <div class="pod">
+      <div class="medal" style="background:${TEAM_GRADS[x.t.idx]}">${x.em}</div>
+      <div class="nm">${esc(x.t.name)}</div>
+      <div class="sc">${x.t.score} баллов</div>
+      <div class="ct">${x.t.correct} верных ответов</div>
+      <div class="block" style="height:${x.h}px;background:${TEAM_GRADS[x.t.idx]}">${x.place}</div>
+    </div>`).join('');
+}
+
+/* ================================================================
+   LESSON CLOCK
+================================================================ */
+setInterval(() => {
+  if (!lessonRun || currentScreen !== 'game') return;
+  if (lessonLeft > 0){ lessonLeft--; renderClock(); if (lessonLeft === 0) save(); }
+}, 1000);
+$('clockBtn').addEventListener('click', () => { lessonRun = !lessonRun; renderClock(); save(); });
+
+/* ================================================================
+   QUESTION MODAL
+================================================================ */
+function stopQTimer(){ qRun = false; if (qTimerId){ clearInterval(qTimerId); qTimerId = null; } }
+function startQTimer(){
+  stopQTimer(); qRun = true;
+  paintQTimer(false);
+  qTimerId = setInterval(() => {
+    if (!qRun || !active) return;
+    if (qLeft > 0){ qLeft--; paintQTimer(); }
+    if (qLeft <= 0){ stopQTimer(); paintQTimer(true); }
+  }, 1000);
+}
+function paintQTimer(timeUp){
+  const ring = $('qRing'), txt = $('qTimeTxt'), st = $('qStatus');
+  if (!ring) return;
+  const C = 2 * Math.PI * 26;
+  const pct = qLimit ? qLeft / qLimit : 0;
+  ring.style.strokeDasharray = C;
+  ring.style.strokeDashoffset = C - C * pct;
+  ring.style.stroke = (timeUp || qLeft <= 10) ? '#f87171' : '#fff';
+  txt.textContent = fmtTime(qLeft);
+  txt.style.color = (timeUp || qLeft <= 10) ? '#fca5a5' : '#fff';
+  if (st){
+    if (timeUp) st.innerHTML = '⏰ Время вышло! Команды называют ответ.';
+    else if (qLeft <= 10) st.innerHTML = 'Осталось совсем мало времени…';
+  }
+  const pb = $('pauseQBtn'); if (pb) pb.innerHTML = qRun ? '⏸ Пауза' : '▶ Продолжить';
+}
+function openQuestion(cat, q){
+  active = { cat, q };
+  qLimit = TIMES[pace][q.p]; qLeft = qLimit;
+  const fig = q.fig ? diagramSVG(q.fig) : '';
+  $('modalBox').innerHTML = `
+    <div class="mhead" style="background:${cat.grad}">
+      <span class="mtag">${cat.title}</span>${q.olymp ? '<span class="mtag gold">★ Олимпиадный</span>' : ''}
+      <div class="pts">${q.p} <small>баллов</small></div>
+      <div class="timerBox"><div class="timerWrap">
+        <svg width="62" height="62" viewBox="0 0 62 62">
+          <circle cx="31" cy="31" r="26" fill="rgba(0,0,0,.28)" stroke="rgba(255,255,255,.3)" stroke-width="5"/>
+          <circle id="qRing" cx="31" cy="31" r="26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <div class="timerTxt" id="qTimeTxt">${fmtTime(qLeft)}</div>
+      </div></div>
+      <button class="mclose" id="qClose" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="mbody">
+      <div id="qStatus" style="color:#94a3b8;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">⏱ Обсуждение · таймер урока сверху не останавливается</div>
+      <p class="qtext" style="margin:12px 0 0">${q.t}</p>
+      ${fig ? `<div class="figBox">${fig}<div class="cap">Рисунок построен по точным значениям: деления прямой и график функции соответствуют условию</div></div>` : ''}
+      <div id="preAnswer">
+        <div class="mbtns">
+          <button class="btn main" id="hintBtn" type="button">💡 Подсказка</button>
+          <button class="btn" id="pauseQBtn" type="button">⏸ Пауза</button>
+          <button class="btn main" id="showAnsBtn" type="button">👁 Показать ответ</button>
+        </div>
+        <button class="btn" id="skipBtn" type="button" style="width:100%;margin-top:10px">⏭ Никто не ответил — закрыть клетку без баллов (ответ не показываем)</button>
+      </div>
+      <div id="postAnswer" class="hidden">
+        <div class="ansBox">
+          <div class="at">✓ Правильный ответ</div>
+          <div class="av">${q.a}</div>
+          <button class="btn" id="showSolBtn" type="button" style="margin-top:10px;background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.55);color:#a7f3d0">📖 Показать решение классу</button>
+          <div id="solBox"></div>
+        </div>
+        <div class="secttl">Кто ответил? Начислить ${q.p} баллов команде:</div>
+        <div class="awardGrid">
+          ${teams.map((t,i) => `
+            <div class="award">
+              <button type="button" class="plus" data-award="${i},${q.p}" style="background:${TEAM_GRADS[i]}">+${q.p}<br><span style="font-size:12px;opacity:.92">${esc(t.name)}</span></button>
+              <button type="button" class="minus" data-award="${i},${-q.p}">−${q.p} за неверный ответ</button>
+            </div>`).join('')}
+        </div>
+        <button class="btn" id="noOneBtn" type="button" style="width:100%;margin-top:12px">Никто не ответил верно — закрыть без баллов</button>
+      </div>
+    </div>`;
+  $('overlay').classList.remove('hidden');
+  paintQTimer(false); startQTimer();
+
+  $('qClose').addEventListener('click', closeQuestion);
+  $('pauseQBtn').addEventListener('click', () => {
+    if (qLeft <= 0) return;
+    qRun = !qRun; paintQTimer(false);
+  });
+  $('hintBtn').addEventListener('click', () => {
+    const hb = $('hintBtn');
+    if (!document.getElementById('hintBox')){
+      const d = document.createElement('div');
+      d.id = 'hintBox'; d.className = 'hintBox';
+      d.innerHTML = '💡 <b>Первый шаг:</b> ' + q.hint;
+      hb.parentNode.parentNode.insertBefore(d, hb.parentNode);
+    }
+    hb.textContent = '💡 Подсказка открыта';
+    hb.disabled = true;
+  });
+  $('showAnsBtn').addEventListener('click', revealAnswer);
+  $('showSolBtn').addEventListener('click', () => {
+    const box = $('solBox');
+    if (!box || box.dataset.done) return;
+    box.dataset.done = '1';
+    box.innerHTML = `<ol style="margin:12px 0 0;padding-left:22px;color:#cbd5e1;line-height:1.6;font-size:15px">${q.s.map(step => `<li>${step}</li>`).join('')}</ol>`;
+    const b = $('showSolBtn');
+    b.textContent = '📖 Решение открыто'; b.disabled = true;
+    const sc = $('modalBox'); if (sc) sc.scrollTop = sc.scrollHeight;
+  });
+  $('skipBtn').addEventListener('click', () => award(-1, 0));
+  $('noOneBtn').addEventListener('click', () => award(-1, 0));
+  document.querySelectorAll('[data-award]').forEach(b => b.addEventListener('click', () => {
+    const [i, d] = b.dataset.award.split(',').map(Number);
+    award(i, d);
+  }));
+}
+function revealAnswer(){
+  stopQTimer();
+  const st = $('qStatus'); if (st) st.textContent = 'Проверка ответа · решение можно показать классу';
+  $('preAnswer').classList.add('hidden');
+  $('postAnswer').classList.remove('hidden');
+  const cb = $('qClose'); if (cb) cb.style.display = 'none';
+  $('modalBox').scrollTop = 0;
+}
+function closeQuestion(){
+  stopQTimer();
+  active = null;
+  $('overlay').classList.add('hidden');
+}
+function award(teamIdx, delta){
+  if (!active) return;
+  const { cat, q } = active;
+  used.add(cat.id + '-' + q.p);
+  if (teamIdx >= 0 && delta !== 0){
+    teams[teamIdx].score += delta;
+    if (delta > 0) teams[teamIdx].correct++;
+    lastEvent = delta > 0
+      ? '«' + teams[teamIdx].name + '» +' + delta + ' за «' + cat.title + ' · ' + q.p + '» 🎉'
+      : '«' + teams[teamIdx].name + '» ' + delta + ' — неверный ответ';
+    if (delta > 0) setTimeout(() => burst(q.p >= 800), 180);
+    turn = delta > 0 ? teamIdx : (turn + 1) % 3;
+  } else {
+    lastEvent = 'Вопрос «' + cat.title + ' · ' + q.p + '» закрыт без баллов';
+    turn = (turn + 1) % 3;
+  }
+  closeQuestion();
+  renderAll(); save();
+  if (used.size >= TOTAL_Q){
+    lessonRun = false;
+    setTimeout(() => { renderFinal(); showScreen('final'); burst(true); save(); }, 650);
+  }
+}
+document.addEventListener('keydown', e => {
+  /* Esc закрывает вопрос только до показа ответа; после показа сначала начисляются баллы */
+  if (e.key === 'Escape' && active){
+    const pa = $('postAnswer');
+    if (pa && pa.classList.contains('hidden')) closeQuestion();
+  }
+});
+
+/* ================================================================
+   CONTROLS
+================================================================ */
+function startGame(){
+  const names = [0,1,2].map(i => ($('name' + i).value.trim() || ('Команда ' + (i+1))));
+  teams = names.map((name, i) => ({ name, score:0, correct:0 }));
+  used = new Set(); turn = 0; editing = false;
+  lessonTotal = pace === '45' ? 2700 : 1800; lessonLeft = lessonTotal; lessonRun = true;
+  lastEvent = 'Игра началась! Первой вопрос выбирает «' + names[0] + '». ⏱ Таймер урока уже идёт.';
+  showScreen('game'); renderAll(); save();
+}
+$('startBtn').addEventListener('click', startGame);
+$('shuffleBtn').addEventListener('click', () => {
+  const pool = [...NAME_POOL].sort(() => Math.random() - .5).slice(0,3);
+  pool.forEach((n,i) => { $('name' + i).value = n; });
+});
+document.querySelectorAll('.paceCard').forEach(card => card.addEventListener('click', () => {
+  pace = card.dataset.pace;
+  document.querySelectorAll('.paceCard').forEach(c => c.classList.toggle('sel', c === card));
+}));
+$('editBtn').addEventListener('click', () => {
+  editing = !editing;
+  $('editBtn').textContent = editing ? '✓ Готово' : '✏️ Изменить счёт';
+  renderScores();
+});
+$('finishBtn').addEventListener('click', () => {
+  if (!confirm('Завершить игру сейчас и показать итоги?')) return;
+  lessonRun = false; stopQTimer();
+  renderFinal(); showScreen('final'); burst(true); save();
+});
+$('resetBtn').addEventListener('click', () => {
+  if (!confirm('Сбросить игру и вернуться к настройке команд?')) return;
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  stopQTimer(); lessonRun = false; used = new Set(); teams = []; active = null;
+  $('overlay').classList.add('hidden');
+  if (teams.length === 0 && currentScreen === 'game'){
+    /* имена уже лежат в полях настройки */
+  }
+  showScreen('setup');
+});
+$('againBtn').addEventListener('click', () => {
+  teams.forEach(t => { t.score = 0; t.correct = 0; });
+  used = new Set(); turn = 0; editing = false;
+  lessonTotal = pace === '45' ? 2700 : 1800; lessonLeft = lessonTotal; lessonRun = true;
+  $('editBtn').textContent = '✏️ Изменить счёт';
+  lastEvent = 'Новая игра! Удачи командам! 🍀';
+  showScreen('game'); renderAll(); save();
+});
+$('newTeamsBtn').addEventListener('click', () => {
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  stopQTimer(); lessonRun = false; used = new Set(); teams = []; active = null;
+  $('overlay').classList.add('hidden');
+  showScreen('setup');
+});
+
+/* ================================================================
+   INIT
+================================================================ */
+
+/* ---------- Новогодний снегопад ---------- */
+function startSnow(){
+  const cv = document.getElementById('snow');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0;
+  function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  resize();
+  addEventListener('resize', resize);
+  const flakes = [];
+  for (let i = 0; i < 150; i++){
+    flakes.push({
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
+      r: Math.random() * 2.7 + 0.8,
+      s: Math.random() * 1.15 + 0.35,
+      phase: Math.random() * 6.283,
+      drift: Math.random() * 0.55 + 0.15
+    });
+  }
+  let t = 0;
+  (function draw(){
+    ctx.clearRect(0, 0, W, H);
+    t += 0.01;
+    ctx.fillStyle = '#ffffff';
+    flakes.forEach(f => {
+      f.y += f.s;
+      f.x += Math.sin(t * 2 + f.phase) * f.drift * 0.45;
+      if (f.y > H + 6){ f.y = -6; f.x = Math.random() * W; }
+      if (f.x > W + 6) f.x = -6;
+      if (f.x < -6) f.x = W + 6;
+      ctx.globalAlpha = 0.30 + (f.r / 3.5) * 0.65;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, 6.2832);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  })();
+}
+
+startSnow();
+renderPills();
+(function init(){
+  const restored = load();
+  if (teams.length === 3){
+    teams.forEach((t,i) => { $('name' + i).value = t.name; });
+    document.querySelectorAll('.paceCard').forEach(c => c.classList.toggle('sel', c.dataset.pace === pace));
+  }
+  if (restored && teams.length === 3){
+    showScreen(restored);
+    if (restored === 'final') renderFinal(); else renderAll();
+  } else {
+    showScreen('setup');
+  }
+})();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6e9751d1d23de1c',t:'MTc5ODA1MDgzNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6e9751d1d23de1c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
